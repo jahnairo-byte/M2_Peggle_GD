@@ -1,12 +1,14 @@
+using System.Collections;
 using UnityEngine;
-using UnityEngine.XR;
 
-public class Spawn : MonoBehaviour
+public class Respawn : MonoBehaviour
 {
+    [SerializeField] private Transform target;
+    [SerializeField] private float speed = 5f;
     private Rigidbody2D rb;
     private bool isDropped = false;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -14,15 +16,35 @@ public class Spawn : MonoBehaviour
         transform.position = new Vector2(0, 4);
     }
 
-    // Update is called once per frame
-    void Update()
+
+    private void Update()
     {
+        if (target == null)
+            return;
+
+        if (isDropped == false)
+        {
+            Vector2 currentPosition = transform.position;
+            Vector2 targetPosition = target.position;
+
+            Vector2 newPosition = Vector2.MoveTowards(
+                currentPosition,
+                targetPosition,
+                speed * Time.deltaTime
+            );
+
+            transform.position = new Vector3(
+                newPosition.x,
+                newPosition.y,
+                transform.position.z
+            );
+        }
+
         if (Input.GetKeyDown(KeyCode.Space))
         {
             DropPlayer();
         }
-
-        if (Input.GetKeyDown(KeyCode.T))
+        if (Input.GetKeyDown(KeyCode.R))
         {
             Undo();
         }
@@ -38,15 +60,17 @@ public class Spawn : MonoBehaviour
         }
     }
 
+
     private void Undo()
     {
-        Debug.Log("Respawn Triangle");
+        Debug.Log("Respawn");
         transform.position = new Vector2(0, 4);
+        rb.linearVelocity = new Vector2(0, 0);
         rb.simulated = false;
         isDropped = false;
     }
 
-    // Detects collision with the respawn trigger and calls the Undo method
+
     private void OnTriggerEnter2D(Collider2D other)
     {
         if (other.CompareTag("Respawn"))
